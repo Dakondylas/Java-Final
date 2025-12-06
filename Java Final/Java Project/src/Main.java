@@ -24,6 +24,7 @@ public class Main {
         inputs = inputPrompt();
         output(statsPlaceholder, inputs);
 
+        // prompts the user to enter yes or no depending on if they want to do another calculation
         do {
             String userInput;
             System.out.println("Would you like to do another calculation? (Y/N)");
@@ -56,6 +57,12 @@ public class Main {
         do {
             System.out.println("Please Enter Loan Amount");
             userInput = INPUT_SCANNER.next();
+            if (userInput.contains("$")) {
+                userInput = userInput.replace("$", "");
+            }
+            if (userInput.contains(",")) {
+                userInput = userInput.replace(",", "");
+            }
             if (!isNumeric(userInput)) {
                 System.out.println("Please enter a number");
             } else {
@@ -80,6 +87,12 @@ public class Main {
         do {
             System.out.println("Please Enter Interest Rate");
             userInput = INPUT_SCANNER.next();
+            if (userInput.contains("%")) {
+                userInput = userInput.replace("%", "");
+            }
+            if (userInput.contains(",")) {
+                userInput = userInput.replace(",", "");
+            }
             if (!isNumeric(userInput)) {
                 System.out.println("Please enter a number");
             } else {
@@ -105,6 +118,10 @@ public class Main {
         do {
             System.out.println("Please Enter Payment Period (Years)");
             userInput = INPUT_SCANNER.next();
+
+            if (userInput.contains(",")) {
+                userInput = userInput.replace(",", "");
+            }
             if (!isNumeric(userInput)) {
                 System.out.println("Please enter a number");
             } else {
@@ -126,8 +143,14 @@ public class Main {
 
         // Extra payment
         do {
-            System.out.println("Please Enter Extra Payment");
+            System.out.println("Please Enter Extra Monthly Payment");
             userInput = INPUT_SCANNER.next();
+            if (userInput.contains("$")) {
+                userInput = userInput.replace("$", "");
+            }
+            if (userInput.contains(",")) {
+                userInput = userInput.replace(",", "");
+            }
             if (!isNumeric(userInput)) {
                 System.out.println("Please enter a number");
             } else {
@@ -139,10 +162,10 @@ public class Main {
                     userInput = "" + (Math.round(Double.parseDouble(userInput) * 100));
                     userInput = "" + (Double.parseDouble(userInput) / 100);
                     inputsLocal[3] = Double.parseDouble(userInput);
-                    if (inputsLocal[3] <= 0) {
+                    if (inputsLocal[3] < 0) {
                         inputsLocal[3] = 0;
                         userInput = "Entered 0";
-                        System.out.println("Please enter a number greater than 0");
+                        System.out.println("Please enter a number equal to or greater than 0");
                     }
                 }
             }
@@ -168,15 +191,19 @@ public class Main {
 
         // print scenarios
         if (inputs[3] <= 0) {
-            printScenario("EXAMPLE 1: $0 EXTRA PAYMENT", inputs[0], inputs[1], monthlyRate, totalMonths, scheduledMonthlyPayment, 0.0, false, originalTotalInterest);
+            System.out.println("---------------------------------------------------------------------------------");
+            printScenario("$0 EXTRA PAYMENT", inputs[0], inputs[1], monthlyRate, totalMonths, scheduledMonthlyPayment, 0.0, false, originalTotalInterest);
         } else {
-            printScenario("EXAMPLE 1: $0 EXTRA PAYMENT", inputs[0], inputs[1], monthlyRate, totalMonths, scheduledMonthlyPayment, 0.0, false, originalTotalInterest);
-            printScenario("EXAMPLE 2: " + "1 $" + (int)inputs[3] + " EXTRA PAYMENT", inputs[0], inputs[1], monthlyRate, totalMonths, scheduledMonthlyPayment, inputs[3], false, originalTotalInterest);
-            printScenario("EXAMPLE 3: $" + (int)inputs[3] + " EXTRA PAYMENT MONTHLY", inputs[0], inputs[1], monthlyRate, totalMonths, scheduledMonthlyPayment, inputs[3], true, originalTotalInterest);
+            System.out.println("---------------------------------------------------------------------------------");
+            printScenario("$0 EXTRA PAYMENT", inputs[0], inputs[1], monthlyRate, totalMonths, scheduledMonthlyPayment, 0.0, false, originalTotalInterest);
+            System.out.println("---------------------------------------------------------------------------------");
+            printScenario("$" + (int)inputs[3] + " EXTRA PAYMENT ONCE", inputs[0], inputs[1], monthlyRate, totalMonths, scheduledMonthlyPayment, inputs[3], false, originalTotalInterest);
+            System.out.println("---------------------------------------------------------------------------------");
+            printScenario("$" + (int)inputs[3] + " EXTRA PAYMENT MONTHLY", inputs[0], inputs[1], monthlyRate, totalMonths, scheduledMonthlyPayment, inputs[3], true, originalTotalInterest);
         }
     }
 
-    // Helper to print a single amortization scenario
+    // Helper to print a single Loan scenario
     public static void printScenario(String scenarioTitle, double loanAmount, double annualInterestRate, double monthlyInterestRate, int loanTermMonths,
                                      double scheduledMonthlyPayment, double extraPaymentAmount, boolean applyExtraEveryMonth, double originalTotalInterest) {
         System.out.println();
@@ -184,10 +211,13 @@ public class Main {
         System.out.printf("\tLoan\t $%,.2f \t\t\n", loanAmount);
         System.out.printf("\tInterest Rate\t%.2f%%\t\t\n", annualInterestRate);
         System.out.printf("\tRate (Monthly)\t%.2f%%\t\t\n", monthlyInterestRate * 100);
-        System.out.printf("\tPeriods (Years)\t%d\t\t\n\t\n", loanTermMonths / 12);
-        System.out.println("\tPeriod (Month)\tPayment\tInterest\tPrincipal\tExtra Pmt\tLoan Balance");
+        System.out.printf("\tPeriods (Years)\t%d\t\t\n", loanTermMonths / 12);
+        System.out.println("=====================================================================================================");
+        System.out.println("|\tPeriod (Month)\t|\tPayment\t|\tInterest\t|\tPrincipal\t|\tExtra Pmt\t|\tLoan Balance\t|");
+        System.out.println("=====================================================================================================");
+
         // initial balance row
-        System.out.printf("\t0\t\t\t\t\t\t%,14.2f\n", loanAmount);
+        System.out.printf("|\t   0\t\t\t|\t\t\t|\t\t\t\t|\t\t\t\t|\t\t\t\t|  %,14.2f\t|\n", loanAmount);
 
         double remainingBalance = loanAmount;
         int currentMonth = 0;
@@ -213,13 +243,14 @@ public class Main {
                 remainingBalance -= principalPaidThisMonth;
                 accumulatedPaid += finalPaymentAmount;
                 String extraString = extraPaymentThisMonth > 0.0 ? String.format("%,.2f", extraPaymentThisMonth) : "";
-                System.out.printf("\t%4d\t%10s\t%7s\t%9s\t%11s\t%13s\n",
+                System.out.printf("|\t%4d\t\t\t|%10s\t|\t%7s\t\t|\t%9s\t|\t%11s |\t%13s\t|\n",
                         currentMonth,
                         String.format("%,.2f", roundToCents(finalPaymentAmount)),
                         String.format("%,.2f", roundToCents(monthlyInterest)),
                         String.format("%,.2f", roundToCents(principalPaidThisMonth)),
                         extraString,
                         String.format("%,.2f", roundToCents(Math.max(0.0, remainingBalance))));
+                System.out.println("=====================================================================================================");
                 break;
             } else {
                 double principalPaidThisMonth = monthlyPayment - monthlyInterest + extraPaymentThisMonth;
@@ -227,7 +258,7 @@ public class Main {
                 remainingBalance -= principalPaidThisMonth;
                 accumulatedPaid += monthlyPayment + extraPaymentThisMonth;
                 String extraString = extraPaymentThisMonth > 0.0 ? String.format("%,.2f", extraPaymentThisMonth) : "";
-                System.out.printf("\t%4d\t%10s\t%7s\t%9s\t%11s\t%13s\n",
+                System.out.printf("|\t%4d\t\t\t|%10s\t|\t%7s\t\t|\t%9s\t|\t%11s |\t%13s\t|\n",
                         currentMonth,
                         String.format("%,.2f", roundToCents(monthlyPayment)),
                         String.format("%,.2f", roundToCents(monthlyInterest)),
@@ -241,9 +272,8 @@ public class Main {
         }
 
         double interestSaved = originalTotalInterest - accumulatedInterest;
-        System.out.println();
         // total payment line (similar placement to example)
-        System.out.printf("\t\t\t$%,.2f\n\n", accumulatedPaid);
+        System.out.printf("\t\t\t\t\t $%,.2f\n\n", accumulatedPaid);
         System.out.printf("\tOriginal Interest\t $%,.2f \t\n", originalTotalInterest);
         System.out.printf("\tCurrent Interest\t $%,.2f \t\n", accumulatedInterest);
         if (Math.abs(interestSaved) < 0.005) {
